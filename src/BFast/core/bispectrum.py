@@ -33,7 +33,7 @@ def get_triangles(bin_edges, equilateral=False, open_triangles=True):
     if equilateral:
          valid = (a==b)&(b==c) # keep only equilateral triangles
     else:
-         valid = (a - ot * wa) < ((b + ot * wb) + (c + ot * wc)) # keep only (nearly-)closed triangles
+         valid = (a - ot * wa) <= ((b + ot * wb) + (c + ot * wc)) # keep only (nearly-)closed triangles
     mask = mask & valid
     triangle_centers = jnp.stack([a[mask], b[mask], c[mask]], axis=-1)
     triangle_indices = jnp.stack([i[mask], j[mask], l[mask]], axis=-1)

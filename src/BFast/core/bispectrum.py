@@ -108,18 +108,22 @@ def Bk(field : jax.Array, boxsize : float, bin_edges : jax.Array, mas_order : in
         assert dim == 3, "Sharded Bk computation is only implemented for 3D fields."
         assert jit, "For sharded Bk computation, jit must be set to True to enable a properly distributed computation."
         field = shard_3D_array(field)
+        sharding = field.sharding
     else:
+        # Deliberately None rather than field.sharding: an unsharded array still carries a
+        # SingleDeviceSharding, which is not None and would send `get_ffts` down the
+        # distributed FFT path for a computation that is not distributed.
         sharding = None
 
-    B_info = get_triangles(bin_edges, open_triangles=True)
+    B_info = get_triangles(bin_edges, open_triangles=open_triangles, equilateral=equilateral)
 
     if jit:
         _bispectrum = bispectrum.jit
     else:
         _bispectrum = bispectrum
 
-    B_norm = _bispectrum(field, boxsize, **B_info, mas_order=mas_order, fast=fast, only_B=only_B, compute_norm=True, sharding=field.sharding)
-    B_field = _bispectrum(field, boxsize, **B_info, mas_order=mas_order, fast=fast, only_B=only_B, compute_norm=False, sharding=field.sharding)
+    B_norm = _bispectrum(field, boxsize, **B_info, mas_order=mas_order, fast=fast, only_B=only_B, compute_norm=True, sharding=sharding)
+    B_field = _bispectrum(field, boxsize, **B_info, mas_order=mas_order, fast=fast, only_B=only_B, compute_norm=False, sharding=sharding)
 
     B_field['Bk'] /= B_norm['Bk']
     if not only_B: 

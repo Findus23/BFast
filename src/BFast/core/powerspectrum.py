@@ -174,6 +174,7 @@ def powerspectrum(field : jax.Array, boxsize : float, bin_edges : jax.Array, mas
     Pk0_unnorm, _ = jnp.histogram(kmag, bin_edges, weights=ampl2)
     
     result = {}
+    result["k_edges"] = bin_edges * kF
     result['norm'] = counts
     result['k'] = k_eff * kF / counts
     result['Pk0'] = Pk0_unnorm / counts * V_cell
